@@ -16,34 +16,44 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.Optional;
-
 import java.util.function.Consumer;
 
 public class PlantacionesView extends BorderPane {
 
     private final PlantacionDao plantaciones = new PlantacionDao();
     private final ArbolDao arboles = new ArbolDao();
-    private final FlowPane tarjetas = new FlowPane(16, 16);
+    private final FlowPane tarjetas = new FlowPane(24, 24);
+    private final Label resumen = new Label();
     private final Consumer<Plantacion> alAbrir;
-
 
     public PlantacionesView(Consumer<Plantacion> alAbrir) {
         this.alAbrir = alAbrir;
-        Label titulo = new Label("Mis plantaciones");
-        titulo.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        Button nueva = new Button("+ Nueva plantación");
+
+        Label titulo = new Label("Fincas");
+        titulo.getStyleClass().add("titulo-pantalla");
+        resumen.getStyleClass().add("subtitulo");
+        VBox titulos = new VBox(4, titulo, resumen);
+
+        Button nueva = new Button("+ Nueva finca");
+        nueva.getStyleClass().add("primario");
         nueva.setOnAction(e -> nuevaPlantacion());
         Button variedades = new Button("Variedades");
         variedades.setOnAction(e -> new VariedadesDialog().mostrar());
+        HBox botones = new HBox(8, variedades, nueva);
 
-        HBox cabecera = new HBox(16, titulo, nueva, variedades);
-        cabecera.setAlignment(Pos.CENTER_LEFT);
-        cabecera.setPadding(new Insets(16));
+        Region relleno = new Region();
+        HBox.setHgrow(relleno, Priority.ALWAYS);   // el espacio sobrante empuja los botones a la derecha
+        HBox cabecera = new HBox(titulos, relleno, botones);
+        cabecera.setAlignment(Pos.BOTTOM_LEFT);
+        cabecera.setPadding(new Insets(32, 40, 16, 40));
 
-        tarjetas.setPadding(new Insets(16));
+        tarjetas.setPadding(new Insets(8, 40, 32, 40));
         ScrollPane scroll = new ScrollPane(tarjetas);
         scroll.setFitToWidth(true);
 
@@ -55,21 +65,29 @@ public class PlantacionesView extends BorderPane {
     public void recargar() {
         tarjetas.getChildren().clear();
         List<Plantacion> lista = plantaciones.listar();
-        if (lista.isEmpty()) {
-            tarjetas.getChildren().add(new Label("Todavía no hay plantaciones. Pulsa «+ Nueva plantación»."));
-            return;
-        }
+
+        double totalHectareas = 0;
+        long totalManzanos = 0;
         for (Plantacion p : lista) {
+            ArbolDao.Progreso progreso = arboles.progreso(p.id());
+            totalHectareas += p.hectareas();
+            totalManzanos += progreso.total();
             tarjetas.getChildren().add(new TarjetaPlantacion(
-                    p, arboles.progreso(p.id()), this::actualizar, this::borrar, alAbrir));
+                    p, progreso, this::actualizar, this::borrar, alAbrir));
+        }
+        resumen.setText(String.format("%d fincas · %.1f ha · %,d manzanos",
+                lista.size(), totalHectareas, totalManzanos));
+
+        if (lista.isEmpty()) {
+            Label vacio = new Label("Todavía no hay fincas. Pulsa «+ Nueva finca».");
+            vacio.getStyleClass().add("texto-suave");
+            tarjetas.getChildren().add(vacio);
         }
     }
 
     private void actualizar(Plantacion p) {
         plantaciones.actualizar(p);
     }
-
-
 
     private void borrar(Plantacion p) {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
@@ -85,10 +103,10 @@ public class PlantacionesView extends BorderPane {
 
     private void nuevaPlantacion() {
         Dialog<ButtonType> dialogo = new Dialog<>();
-        dialogo.setTitle("Nueva plantación");
+        dialogo.setTitle("Nueva finca");
 
         TextField nombre = new TextField();
-        nombre.setPromptText("Ej.: Plantación 1");
+        nombre.setPromptText("Ej.: Finca El Valle");
         TextField hectareas = new TextField();
         hectareas.setPromptText("Ej.: 2,5");
 

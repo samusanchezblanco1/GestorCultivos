@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+    <style>
+        html, body, #mapa { height: 100%; margin: 0; }
+    </style>
+</head>
+<body>
+<div id="mapa"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script>
+    // Si Java ya ha inyectado "puente", le mandamos los mensajes; si no, se ignoran.
+    function aviso(texto) {
+        try { puente.registro(texto); } catch (e) { }
+    }
+    window.onerror = function (mensaje, origen, linea) {
+        aviso('Error JS: ' + mensaje + ' (línea ' + linea + ')');
+    };
+
+    // Desactiva las transformaciones 3D (el WebView las dibuja mal) y las animaciones de zoom
+    L.Browser.any3d = false;
+
+    var mapa = L.map('mapa', {
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false
+    }).setView([40.4, -3.7], 6);
+
+    // Avisa a Leaflet cuando cambia el tamaño de la ventana, y un par de veces tras arrancar
+    function reajustar() { mapa.invalidateSize(); }
+    window.addEventListener('resize', reajustar);
+    setTimeout(reajustar, 300);
+    setTimeout(reajustar, 1500);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+
+    var fincas = new L.FeatureGroup().addTo(mapa);
+
+    mapa.addControl(new L.Control.Draw({
+        draw: {
+            polygon: {
+                allowIntersection: false,
+                showArea: false,   // evita el fallo de Leaflet.draw con Leaflet 1.9; la superficie la calculamos nosotros
+                shapeOptions: { color: '#3F7A3A', weight: 2.5, fillColor: '#3F7A3A', fillOpacity: 0.12 }
+            },
+            polyline: false, rectangle: false, circle: false, marker: false, circlemarker: false
+        },
+        edit: { featureGroup: fincas }
+    }));
+
+    // Manda a Java la superficie (ha), el número de vértices y los puntos en JSON
+    function enviar(capa) {
+        var anillo = capa.getLatLngs()[0];
+        var puntos = anillo.map(function (p) { return [p.lat, p.lng]; });
+        var hectareas = L.GeometryUtil.geodesicArea(anillo) / 10000;
+        puente.poligono(hectareas, puntos.length, JSON.stringify(puntos));
+    }
+
+    mapa.on(L.Draw.Event.CREATED, function (e) {
+        fincas.clearLayers();          // en este prototipo solo hay un polígono a la vez
+        fincas.addLayer(e.layer);
+        enviar(e.layer);
+    });
+    mapa.on(L.Draw.Event.EDITED, function (e) {
+        e.layers.eachLayer(enviar);
+    });
+    mapa.on(L.Draw.Event.DELETED, function () {
+        puente.poligono(0, 0, '[]');
+    });
+
+    // Funciones que Java podrá llamar
+    window.irA = function (lat, lng, zoom) {
+        mapa.setView([lat, lng], zoom);
+    };
+</script>
+</body>
+</html>

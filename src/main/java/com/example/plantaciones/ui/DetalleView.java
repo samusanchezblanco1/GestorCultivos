@@ -22,6 +22,8 @@ import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
@@ -36,9 +38,9 @@ import java.util.function.Consumer;
 public class DetalleView extends BorderPane {
 
     private static final double RADIO = 10;
-    private static final Color COLOR_RECOGIDO = Color.web("#66bb6a");
-    private static final Color COLOR_PENDIENTE = Color.web("#e0e0e0");
-    private static final Color COLOR_MUERTO = Color.web("#424242");
+    private static final Color COLOR_RECOGIDO = Color.web("#3F7A3A");
+    private static final Color COLOR_PENDIENTE = Color.web("#C9CFC4");
+    private static final Color COLOR_MUERTO = Color.web("#4B524A");
 
     private Plantacion plantacion;
     private final PlantacionDao plantaciones = new PlantacionDao();
@@ -63,10 +65,11 @@ public class DetalleView extends BorderPane {
         Button volver = new Button("← Volver");
         volver.setOnAction(e -> alVolver.run());
 
-        tituloPlantacion.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        tituloPlantacion.getStyleClass().add("titulo-pantalla");
         Button editarPlantacion = new Button("Editar plantación");
         editarPlantacion.setOnAction(e -> editarPlantacion());
         Button nuevaFila = new Button("+ Nueva fila");
+        nuevaFila.getStyleClass().add("primario");
         nuevaFila.setOnAction(e -> editarFila(null));
         Button gestionVariedades = new Button("Variedades");
         gestionVariedades.setOnAction(e -> {
@@ -74,12 +77,15 @@ public class DetalleView extends BorderPane {
             recargar();
         });
 
-        HBox cabecera = new HBox(16, volver, tituloPlantacion, editarPlantacion, nuevaFila, gestionVariedades);
+        Region relleno = new Region();
+        HBox.setHgrow(relleno, Priority.ALWAYS);
+        HBox cabecera = new HBox(12, volver, tituloPlantacion, relleno,
+                editarPlantacion, gestionVariedades, nuevaFila);
         cabecera.setAlignment(Pos.CENTER_LEFT);
 
-        datosPlantacion.setStyle("-fx-font-size: 12px; -fx-opacity: 0.8;");
-
+        datosPlantacion.getStyleClass().add("subtitulo");
         barra.setPrefWidth(300);
+        barra.setPrefHeight(8);
         HBox progreso = new HBox(12, barra, resumen);
         progreso.setAlignment(Pos.CENTER_LEFT);
 
@@ -101,9 +107,9 @@ public class DetalleView extends BorderPane {
         leyenda.setWrapText(true);
 
         VBox arriba = new VBox(8, cabecera, datosPlantacion, progreso, produccion, leyenda);
-        arriba.setPadding(new Insets(16));
-
-        listaFilas.setPadding(new Insets(16));
+        arriba.setPadding(new Insets(24, 40, 16, 40));
+        listaFilas.setPadding(new Insets(8, 40, 32, 40));
+        listaFilas.setSpacing(16);
         ScrollPane scroll = new ScrollPane(listaFilas);
         scroll.setFitToWidth(true);
 
@@ -180,9 +186,8 @@ public class DetalleView extends BorderPane {
             caja.getChildren().add(crearTramo(f, t, datos.get(t.id())));
         }
 
-        caja.setPadding(new Insets(12));
-        caja.setStyle("-fx-background-color: white; -fx-background-radius: 10; "
-                + "-fx-border-color: #dcdcdc; -fx-border-radius: 10;");
+        caja.setPadding(new Insets(16));
+        caja.getStyleClass().add("tarjeta");
         return caja;
     }
 
@@ -203,7 +208,7 @@ public class DetalleView extends BorderPane {
             EstadoMaduracion estado = v.estado(LocalDate.now());
             maduracion.setText(textoMaduracion(estado));
             if (estado == EstadoMaduracion.EN_TEMPORADA) {
-                maduracion.setStyle("-fx-text-fill: #2e7d32; -fx-font-weight: bold;");
+                maduracion.setStyle("-fx-text-fill: #3F7A3A; -fx-font-weight: bold;");
             }
         }
 
@@ -258,9 +263,8 @@ public class DetalleView extends BorderPane {
         }
 
         VBox caja = new VBox(8, cabecera, filaProduccion, circulos);
-        caja.setPadding(new Insets(10));
-        caja.setStyle("-fx-background-color: #fafafa; -fx-background-radius: 8; "
-                + "-fx-border-color: #eeeeee; -fx-border-radius: 8;");
+        caja.setPadding(new Insets(12));
+        caja.getStyleClass().add("tramo");
         return caja;
     }
 

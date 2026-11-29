@@ -9,6 +9,7 @@
     -fx-font-family: "Inter", "Segoe UI", sans-serif;
     -fx-font-size: 14px;
     -fx-text-fill: -texto;
+    -fx-accent: -verde;
 }
 
 .marco {
@@ -70,4 +71,131 @@
 
 .texto-suave {
     -fx-text-fill: -texto-suave;
+}
+
+/* ---------- Botones ---------- */
+.button {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 8;
+    -fx-text-fill: -texto;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+.button:hover   { -fx-background-color: #F1F3EE; }
+.button:pressed { -fx-background-color: #E8EBE4; }
+
+/* Botón principal: se activa añadiendo la clase "primario" al botón */
+.button.primario {
+    -fx-background-color: -verde;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+}
+.button.primario:hover { -fx-background-color: #346A30; }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: -borde;
+    -fx-border-radius: 12;
+}
+.tarjeta:hover { -fx-border-color: #C9D0C4; }
+
+.tarjeta-foto { -fx-background-color: #EEF1EA; -fx-background-radius: 12 12 0 0; }
+
+.tarjeta-nombre { -fx-font-size: 16px; -fx-font-weight: bold; }
+.tarjeta-descripcion { -fx-text-fill: -texto-suave; -fx-font-size: 13px; }
+.tarjeta-dato { -fx-font-size: 13px; }
+
+.boton-foto {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 8;
+    -fx-padding: 6;
+}
+
+/* ---------- Barra de progreso ---------- */
+.progress-bar > .track {
+    -fx-background-color: #E8EBE4;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+}
+.progress-bar > .bar {
+    -fx-background-color: -verde;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+    -fx-padding: 0;
+}
+
+.titulo-pantalla { -fx-font-size: 24px; -fx-font-weight: bold; }
+.subtitulo       { -fx-font-size: 13px; -fx-text-fill: -texto-suave; }
+
+/* Caja de cada tramo dentro de una fila */
+.tramo {
+    -fx-background-color: -fondo;
+    -fx-background-radius: 8;
+    -fx-border-color: -borde;
+    -fx-border-radius: 8;
+}
+
+
+/* ---------- Estadísticas ---------- */
+.panel-filtros {
+    -fx-background-color: white;
+    -fx-border-color: transparent -borde transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+.filtro-titulo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto-suave;
+}
+.chip {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 16;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 16;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+.chip:selected {
+    -fx-background-color: #EDF3EA;
+    -fx-border-color: -verde;
+}
+.kpi-valor { -fx-font-size: 22px; -fx-font-weight: bold; }
+.titulo-grafico { -fx-font-size: 14px; -fx-font-weight: bold; }
+
+/* Gráficos de barras */
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-horizontal-grid-lines,
+.chart-vertical-grid-lines { -fx-stroke: #E3E6DF; }
+.chart .axis { -fx-tick-label-fill: -texto-suave; -fx-font-size: 11px; }
+.axis-tick-mark,
+.axis-minor-tick-mark { -fx-stroke: transparent; }
+.chart-legend { -fx-background-color: transparent; -fx-font-size: 12px; }
+
+.default-color0.chart-bar {
+    -fx-bar-fill: #E4EEE1;
+    -fx-border-color: -verde;
+    -fx-border-width: 1.5;
+}
+.default-color1.chart-bar { -fx-bar-fill: -verde; }
+.chart-legend-item-symbol.default-color0 {
+    -fx-background-color: #E4EEE1;
+    -fx-background-radius: 0;
+    -fx-border-color: -verde;
+    -fx-border-width: 1.5;
+}
+.chart-legend-item-symbol.default-color1 {
+    -fx-background-color: -verde;
+    -fx-background-radius: 0;
+}
+.grafico-arboles .default-color0.chart-bar {
+    -fx-bar-fill: -verde;
+    -fx-border-width: 0;
 }

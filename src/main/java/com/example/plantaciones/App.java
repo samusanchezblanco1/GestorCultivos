@@ -4,8 +4,10 @@ import com.example.plantaciones.db.Database;
 import com.example.plantaciones.model.Plantacion;
 import com.example.plantaciones.ui.Cabecera.Seccion;
 import com.example.plantaciones.ui.DetalleView;
+import com.example.plantaciones.ui.EstadisticasView;
 import com.example.plantaciones.ui.MarcoApp;
 import com.example.plantaciones.ui.PlantacionesView;
+import com.example.plantaciones.ui.MapaView;
 import javafx.application.Application;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -38,8 +40,8 @@ public class App extends Application {
     private void cambiarSeccion(Seccion seccion) {
         switch (seccion) {
             case INICIO -> mostrarLista();
-            case MAPAS -> marco.mostrar(pantallaProvisional("Mapas"));
-            case ESTADISTICAS -> marco.mostrar(pantallaProvisional("Estadísticas"));
+            case MAPAS -> marco.mostrar(new MapaView());
+            case ESTADISTICAS -> marco.mostrar(new EstadisticasView());
         }
     }
 
