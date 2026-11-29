@@ -1,0 +1,73 @@
+/* Paleta. En JavaFX CSS, las variables ("looked-up colors") se declaran en .root */
+.root {
+    -verde: #3F7A3A;
+    -fondo: #F6F7F4;
+    -borde: #E3E6DF;
+    -texto: #1F2A1F;
+    -texto-suave: #5C675C;
+
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -texto;
+}
+
+.marco {
+    -fx-background-color: -fondo;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+    -fx-background-color: -verde;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 32;
+    -fx-alignment: CENTER_LEFT;
+    -fx-min-height: 56;
+    -fx-pref-height: 56;
+    -fx-max-height: 56;
+}
+
+.titulo-app {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.pestana {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: #F0F5EE;
+    -fx-padding: 0 16 0 16;
+    -fx-pref-height: 56;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.pestana:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+}
+
+.pestana:selected {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent white transparent;
+}
+
+
+/* ---------- Ajustes generales ---------- */
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane:focused {
+    -fx-background-insets: 0;
+}
+
+.texto-suave {
+    -fx-text-fill: -texto-suave;
+}
