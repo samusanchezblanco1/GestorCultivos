@@ -40,7 +40,7 @@ public class App extends Application {
     private void cambiarSeccion(Seccion seccion) {
         switch (seccion) {
             case INICIO -> mostrarLista();
-            case MAPAS -> marco.mostrar(new MapaView());
+            case MAPAS -> marco.mostrar(new MapaView(this::mostrarDetalle));
             case ESTADISTICAS -> marco.mostrar(new EstadisticasView());
         }
     }

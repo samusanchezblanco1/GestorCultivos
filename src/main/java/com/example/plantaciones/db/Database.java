@@ -104,6 +104,11 @@ public final class Database {
                 st.execute("""
                     CREATE UNIQUE INDEX IF NOT EXISTS ux_produccion_anual
                     ON produccion_anual (anio, variedad_id, COALESCE(plantacion_id, 0))""");
+                st.execute("""
+                    CREATE TABLE IF NOT EXISTS contorno (
+                        plantacion_id INTEGER PRIMARY KEY REFERENCES plantacion(id) ON DELETE CASCADE,
+                        puntos TEXT NOT NULL
+                    )""");
             }
         } catch (Exception e) {
             throw new DatosException("No se pudo inicializar la base de datos", e);

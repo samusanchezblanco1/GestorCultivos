@@ -6,6 +6,15 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
     <style>
         html, body, #mapa { height: 100%; margin: 0; }
+        .leaflet-tooltip.etiqueta-finca {
+            background: #FFFFFF;
+            border: 1px solid #E3E6DF;
+            border-radius: 6px;
+            color: #1F2A1F;
+            font: 600 12px "Segoe UI", sans-serif;
+            box-shadow: none;
+        }
+        .leaflet-tooltip.etiqueta-finca::before { display: none; }
     </style>
 </head>
 <body>
@@ -14,7 +23,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script>
-    // Si Java ya ha inyectado "puente", le mandamos los mensajes; si no, se ignoran.
     function aviso(texto) {
         try { puente.registro(texto); } catch (e) { }
     }
@@ -22,62 +30,151 @@
         aviso('Error JS: ' + mensaje + ' (línea ' + linea + ')');
     };
 
-    // Desactiva las transformaciones 3D (el WebView las dibuja mal) y las animaciones de zoom
+    // Textos de las herramientas de dibujo en español
+    L.drawLocal.draw.handlers.polygon.tooltip = {
+        start: 'Haz clic para empezar a dibujar la finca',
+        cont: 'Haz clic para seguir dibujando',
+        end: 'Haz clic en el primer punto para cerrar la finca'
+    };
+    L.drawLocal.draw.handlers.polygon.error = '<strong>Error:</strong> los lados no pueden cruzarse';
+    L.drawLocal.edit.handlers.edit.tooltip = {
+        text: 'Arrastra los puntos para modificar el contorno',
+        subtext: 'Pulsa de nuevo la herramienta para guardar'
+    };
+    L.drawLocal.edit.handlers.remove.tooltip = { text: 'Haz clic en una finca para quitar su contorno' };
+
+    // El WebView dibuja mal las transformaciones 3D: las desactivamos junto con las animaciones
     L.Browser.any3d = false;
 
     var mapa = L.map('mapa', {
+        zoomControl: false,           // los botones de zoom son los de JavaFX
         zoomAnimation: false,
         fadeAnimation: false,
         markerZoomAnimation: false
     }).setView([40.4, -3.7], 6);
 
-    // Avisa a Leaflet cuando cambia el tamaño de la ventana, y un par de veces tras arrancar
     function reajustar() { mapa.invalidateSize(); }
     window.addEventListener('resize', reajustar);
     setTimeout(reajustar, 300);
     setTimeout(reajustar, 1500);
+
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(mapa);
 
+    var estilo = { color: '#3F7A3A', weight: 2.5, fillColor: '#3F7A3A', fillOpacity: 0.12 };
+    var estiloActivo = { color: '#2F6A2B', weight: 4, fillColor: '#3F7A3A', fillOpacity: 0.22 };
     var fincas = new L.FeatureGroup().addTo(mapa);
 
-    mapa.addControl(new L.Control.Draw({
-        draw: {
-            polygon: {
-                allowIntersection: false,
-                showArea: false,   // evita el fallo de Leaflet.draw con Leaflet 1.9; la superficie la calculamos nosotros
-                shapeOptions: { color: '#3F7A3A', weight: 2.5, fillColor: '#3F7A3A', fillOpacity: 0.12 }
-            },
-            polyline: false, rectangle: false, circle: false, marker: false, circlemarker: false
-        },
-        edit: { featureGroup: fincas }
-    }));
-
-    // Manda a Java la superficie (ha), el número de vértices y los puntos en JSON
-    function enviar(capa) {
-        var anillo = capa.getLatLngs()[0];
-        var puntos = anillo.map(function (p) { return [p.lat, p.lng]; });
-        var hectareas = L.GeometryUtil.geodesicArea(anillo) / 10000;
-        puente.poligono(hectareas, puntos.length, JSON.stringify(puntos));
+    // ---------- utilidades ----------
+    function aTexto(anillo) {
+        return anillo.map(function (p) { return p.lat.toFixed(7) + ',' + p.lng.toFixed(7); }).join(';');
+    }
+    function hectareas(anillo) {
+        return L.GeometryUtil.geodesicArea(anillo) / 10000;
     }
 
+    // ---------- modos de trabajo (los eligen los botones de JavaFX) ----------
+    var accion = null;          // el manejador de Leaflet.draw que está activo
+    var nombreAccion = null;    // 'dibujar', 'editar' o 'borrar'
+
+    window.modo = function (nombre) {
+        var anterior = accion;
+        if (anterior) {
+            if (anterior.save) { anterior.save(); }   // editar y borrar confirman los cambios al salir
+            anterior.disable();                       // esto dispara un evento STOP → terminar()
+        }
+        accion = null;
+        nombreAccion = null;
+
+        if (nombre === 'dibujar') {
+            accion = new L.Draw.Polygon(mapa, { allowIntersection: false, showArea: false, shapeOptions: estilo });
+        } else if (nombre === 'editar') {
+            accion = new L.EditToolbar.Edit(mapa, { featureGroup: fincas });
+        } else if (nombre === 'borrar') {
+            accion = new L.EditToolbar.Delete(mapa, { featureGroup: fincas });
+        }
+        if (accion) {
+            nombreAccion = nombre;
+            accion.enable();
+        }
+    };
+
+    // Cuando un modo termina (por Esc, al cerrar el polígono...), avisamos a Java para soltar el botón
+    function terminar() {
+        var nombre = nombreAccion;
+        accion = null;
+        nombreAccion = null;
+        puente.modoTerminado(nombre || '');
+    }
+    mapa.on(L.Draw.Event.DRAWSTOP, terminar);
+    mapa.on(L.Draw.Event.EDITSTOP, terminar);
+    mapa.on(L.Draw.Event.DELETESTOP, terminar);
+
+    // ---------- eventos del dibujo ----------
     mapa.on(L.Draw.Event.CREATED, function (e) {
-        fincas.clearLayers();          // en este prototipo solo hay un polígono a la vez
-        fincas.addLayer(e.layer);
-        enviar(e.layer);
+        var anillo = e.layer.getLatLngs()[0];
+        // No añadimos la capa: Java guardará la finca y volverá a pintarlo todo
+        puente.nuevaFinca(hectareas(anillo), aTexto(anillo));
     });
     mapa.on(L.Draw.Event.EDITED, function (e) {
-        e.layers.eachLayer(enviar);
+        e.layers.eachLayer(function (capa) {
+            var anillo = capa.getLatLngs()[0];
+            puente.contornoEditado(capa.fincaId, hectareas(anillo), aTexto(anillo));
+        });
     });
-    mapa.on(L.Draw.Event.DELETED, function () {
-        puente.poligono(0, 0, '[]');
+    mapa.on(L.Draw.Event.DELETED, function (e) {
+        e.layers.eachLayer(function (capa) {
+            puente.contornoBorrado(capa.fincaId);
+        });
     });
 
-    // Funciones que Java podrá llamar
-    window.irA = function (lat, lng, zoom) {
-        mapa.setView([lat, lng], zoom);
+    // ---------- funciones que llama Java ----------
+    window.limpiar = function () {
+        fincas.clearLayers();
+    };
+
+    window.cargarFinca = function (id, nombre, texto) {
+        var puntos = texto.split(';').map(function (par) {
+            var v = par.split(',');
+            return [parseFloat(v[0]), parseFloat(v[1])];
+        });
+        var capa = L.polygon(puntos, estilo);
+        capa.fincaId = id;
+        capa.bindTooltip(nombre, { permanent: true, direction: 'center', className: 'etiqueta-finca' });
+        capa.on('click', function () {
+            if (!accion) { puente.fincaSeleccionada(id); }   // mientras dibujas o editas, el clic no selecciona
+        });
+        fincas.addLayer(capa);
+    };
+
+    window.resaltar = function (id) {
+        fincas.eachLayer(function (capa) {
+            capa.setStyle(capa.fincaId === id ? estiloActivo : estilo);
+        });
+    };
+
+    window.ajustarVista = function () {
+        if (fincas.getLayers().length > 0) {
+            mapa.fitBounds(fincas.getBounds(), { padding: [40, 40] });
+        }
+    };
+
+    window.buscarLugar = function (texto) {
+        var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(texto);
+        fetch(url)
+            .then(function (r) { return r.json(); })
+            .then(function (resultados) {
+                if (resultados.length === 0) {
+                    puente.busqueda('No se encontró «' + texto + '».');
+                    return;
+                }
+                var b = resultados[0].boundingbox;   // [sur, norte, oeste, este]
+                mapa.fitBounds([[parseFloat(b[0]), parseFloat(b[2])], [parseFloat(b[1]), parseFloat(b[3])]]);
+                puente.busqueda(resultados[0].display_name);
+            })
+            .catch(function () { puente.busqueda('No se pudo buscar (¿sin conexión?).'); });
     };
 </script>
 </body>

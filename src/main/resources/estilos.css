@@ -199,3 +199,81 @@
     -fx-bar-fill: -verde;
     -fx-border-width: 0;
 }
+
+
+/* ---------- Mapa ---------- */
+.panel-mapa {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 12;
+}
+.panel-mapa-cabecera {
+    -fx-border-color: transparent transparent -borde transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.panel-mapa .text-field,
+.panel-mapa .text-area {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 8;
+    -fx-padding: 7 10 7 10;
+}
+.panel-mapa .text-area .content { -fx-background-color: transparent; }
+.panel-mapa .text-field:focused,
+.panel-mapa .text-area:focused { -fx-border-color: -verde; }
+
+.dato-caja {
+    -fx-background-color: -fondo;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+}
+.fila-mapa {
+    -fx-border-color: -borde;
+    -fx-border-radius: 8;
+    -fx-padding: 8 12 8 12;
+}
+
+.buscador-mapa {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 10;
+    -fx-padding: 0 12 0 12;
+}
+.buscador-mapa .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.barra-herramientas {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 10;
+}
+.boton-herramienta {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-pref-width: 44;
+    -fx-pref-height: 44;
+    -fx-padding: 0;
+}
+.boton-herramienta:hover    { -fx-background-color: #F1F3EE; }
+.boton-herramienta:selected { -fx-background-color: #E4EEE1; }
+
+.estado-mapa {
+    -fx-background-color: rgba(255, 255, 255, 0.92);
+    -fx-background-radius: 8;
+    -fx-border-color: #D5DAD0;
+    -fx-border-radius: 8;
+    -fx-padding: 6 12 6 12;
+}
