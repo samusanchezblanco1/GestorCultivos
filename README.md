@@ -1,10 +1,9 @@
-# Gestor de plantaciones 🍎
+# Gestor de plantaciones 
 
 Aplicación de escritorio para **gestionar fincas de manzanos**: dibuja cada finca sobre el mapa, organízala en filas, tramos y árboles, anota qué variedad hay en cada sitio, marca la cosecha y consulta estadísticas de producción por finca, variedad y año.
 
 Proyecto personal desarrollado como parte de mi portfolio (ciclo DAM).
 
-<!-- Sustituye las rutas por tus capturas. Súbelas a una carpeta /docs del repo -->
 ## Capturas
 
 | Inicio | Mapa | Estadísticas |
@@ -17,7 +16,7 @@ Proyecto personal desarrollado como parte de mi portfolio (ciclo DAM).
 
 ## Funcionalidades
 
-- **Fincas en tarjetas**, cada una con nombre y descripción editables (doble clic), foto propia (icono por defecto), superficie, número de manzanos y porcentaje recogido.
+- **Fincas en tarjetas**, cada una con nombre y descripción editables, foto propia, superficie, número de manzanos y porcentaje recogido.
 - **Mapa con OpenStreetMap**: dibuja el contorno de cada finca sobre su ubicación real. La superficie en hectáreas se calcula a partir del dibujo y se pueden editar los vértices después. Incluye buscador de municipios y lugares.
 - **Estructura realista**: una finca tiene filas; cada fila se divide en **tramos** (distinta variedad, árboles muertos o plantaciones de otra fecha); cada tramo contiene sus árboles, dibujados como círculos.
 - **Variedades como etiquetas reutilizables**, con color y periodo de maduración. La app avisa si una variedad está en temporada, aún no madura o fuera de plazo.
@@ -90,7 +89,6 @@ mvn test
 
 ## Qué he aprendido
 
-<!-- Personaliza esta sección con tus propias palabras: es la que más suelen leer los reclutadores -->
 - Diseñar un modelo relacional jerárquico y consultarlo con **JDBC** y SQL puro (uniones, agrupaciones, *upserts*).
 - Estructurar una aplicación de escritorio con el patrón **DAO** y separar modelo, datos e interfaz.
 - Construir interfaces con **JavaFX**: layouts, gráficos, diálogos, estilos CSS y componentes reutilizables.
@@ -111,4 +109,4 @@ mvn test
 
 ## Autor
 
-**[Tu nombre]** — Estudiante de DAM · [LinkedIn](https://www.linkedin.com/in/TU_PERFIL) · [GitHub](https://github.com/TU_USUARIO)
+**SAMUEL SÁNCHEZ BLANCO** — Estudiante de DAM ·
